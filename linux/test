@@ -1,0 +1,42 @@
+import os
+import subprocess
+
+# Directories
+input_dir = 'i/'
+expected_output_dir = 'o/'
+actual_output_dir = 'outputs/'
+
+# Ensure the actual output directory exists
+os.makedirs(actual_output_dir, exist_ok=True)
+
+# Get list of input files and sort them
+input_files = sorted([f for f in os.listdir(input_dir) if f.endswith('.txt')])
+
+# Run the compiled program 'CPU' for each input file and compare outputs
+for input_file in input_files:
+    input_path = os.path.join(input_dir, input_file)
+    
+    # Construct the expected output file name by replacing 'input' with 'output'
+    expected_output_file = input_file.replace('input', 'output')
+    expected_output_path = os.path.join(expected_output_dir, expected_output_file)
+    
+    actual_output_path = os.path.join(actual_output_dir, expected_output_file)
+
+    # Check if expected output file exists
+    if not os.path.exists(expected_output_path):
+        print(f"Expected output file not found: {expected_output_path}")
+        continue
+
+    # Run the program with the input file
+    with open(input_path, 'r') as infile, open(actual_output_path, 'w') as outfile:
+        subprocess.run(['./lab6'], stdin=infile, stdout=outfile)
+
+    # Use diff with -w option to ignore whitespace differences
+    result = subprocess.run(['diff', '-w', expected_output_path, actual_output_path], capture_output=True, text=True)
+
+    if result.returncode == 0:
+        print(f"Test {input_file}: PASS")
+    else:
+        print(f"Test {input_file}: FAIL")
+        print("Differences (ignoring whitespace):")
+        print(result.stdout)
